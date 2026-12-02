@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 13px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #5365c5;
+        }
+
+        #result {
+            margin-top: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        #copyBtn {
+            margin-top: 12px;
+            display: none;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>URL Shortener</h1>
+
+        <p>Convert your long URLs into short links!</p>
+
+        <input
+            type="url"
+            id="urlInput"
+            placeholder="Enter your long URL here"
+        >
+
+        <button onclick="shortenURL()">Shorten URL</button>
+
+        <div id="result"></div>
+
+        <button id="copyBtn" onclick="copyURL()">Copy Link</button>
+
+        <div id="message"></div>
+
+    </div>
+
+    <script>
+        let generatedURL = "";
+
+        async function shortenURL() {
+
+            const url = document.getElementById("urlInput").value.trim();
+            const result = document.getElementById("result");
+            const message = document.getElementById("message");
+            const copyBtn = document.getElementById("copyBtn");
+
+            result.innerHTML = "";
+            message.innerText = "";
+            copyBtn.style.display = "none";
+
+            if (!url) {
+                message.innerText = "Please enter a URL!";
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/shorten", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    message.innerText = data.error;
+                    return;
+                }
+
+                generatedURL = data.short_url;
+
+                result.innerHTML =
+                    "Your Short URL: <a href='" +
+                    generatedURL +
+                    "' target='_blank' rel='noopener noreferrer'>" +
+                    generatedURL +
+                    "</a>";
+
+                copyBtn.style.display = "inline-block";
+
+                message.innerText = "URL shortened successfully!";
+
+            } catch (error) {
+                message.innerText = "Something went wrong!";
+            }
+        }
+
+        async function copyURL() {
+
+            try {
+                await navigator.clipboard.writeText(generatedURL);
+                document.getElementById("message").innerText =
+                    "Link copied successfully!";
+            } catch (error) {
+                document.getElementById("message").innerText =
+                    "Could not copy the link.";
+            }
+        }
+    </script>
+
+</body>
+</html>

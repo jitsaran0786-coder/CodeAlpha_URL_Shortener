@@ -1,5 +1,5 @@
 
-from flask import Flask, request, redirect, jsonify
+from flask import Flask, request, redirect, jsonify, render_template
 import sqlite3
 import secrets
 from urllib.parse import urlsplit
@@ -28,7 +28,7 @@ def init_db():
 # Home page
 @app.route("/")
 def home():
-    return "Welcome to My URL Shortener!"
+    return render_template("index.html")
 
 
 # API to shorten URL
